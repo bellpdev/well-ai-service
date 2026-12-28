@@ -1,0 +1,10 @@
+.env
+.venv
+venv
+.git
+__pycache__
+.pytest_cache
+data
+*.db
+*.sqlite3
+artifacts/random_forest_activity_v1.onnx

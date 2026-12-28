@@ -1,0 +1,30 @@
+# Optional local demo: Laravel runs on the host; API + worker run in Docker.
+# Laravel must listen on an address reachable from the containers.
+services:
+  ai-api:
+    build: .
+    ports:
+      - "127.0.0.1:8001:8001"
+    env_file: .env
+    environment:
+      SENSOR_API_URL: http://host.docker.internal:8000/api
+      AI_DATABASE_PATH: /app/data/predictions.sqlite3
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ai-predictions:/app/data
+    restart: unless-stopped
+  ai-worker:
+    build: .
+    command: ["python", "-m", "ai_service.scheduler"]
+    env_file: .env
+    environment:
+      SENSOR_API_URL: http://host.docker.internal:8000/api
+      AI_DATABASE_PATH: /app/data/predictions.sqlite3
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ai-predictions:/app/data
+    restart: unless-stopped
+volumes:
+  ai-predictions:
